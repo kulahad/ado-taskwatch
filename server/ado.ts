@@ -258,7 +258,7 @@ export async function getTask(org: string, id: number) {
   const token = dir ? await getToken(dir) : null;
   if (!token) throw new Error(`No signed-in directory can access org "${org}"`);
   const w = await api<WorkItem>(token, `https://dev.azure.com/${org}/_apis/wit/workitems/${Number(id)}?$expand=relations&api-version=7.1`);
-  return { ...mapItem(org, w), description: w.fields["System.Description"] || "", relations: (w.relations || []).map((r) => ({ rel: r.rel, url: r.url })) };
+  return { ...mapItem(org, w), description: snippet(w.fields["System.Description"], 4000), relations: (w.relations || []).map((r) => ({ rel: r.rel, url: r.url })) };
 }
 
 // the settings page: every directory, whether it is signed in, and the Azure DevOps orgs found there
