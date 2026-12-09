@@ -270,7 +270,7 @@ export function Dashboard() {
                         <TableCell><Badge variant={STATE_VARIANT[t.state] ?? "outline"}>{t.state}</Badge></TableCell>
                         <TableCell>{t.priority}</TableCell>
                         <TableCell>{t.due && (Date.parse(t.due) < Date.now() ? <Badge variant="destructive">{t.due.slice(0, 10)}</Badge> : t.due.slice(0, 10))}</TableCell>
-                        <TableCell className="text-muted-foreground">{daysSince(t.changed)}d ago</TableCell>
+                        <TableCell className="text-muted-foreground">{ago(t.changed)}</TableCell>
                       </TableRow>
                     ))}
                   </TableBody>
