@@ -3,6 +3,22 @@
 A local dashboard and read-only MCP server for your Azure DevOps work, across **every organisation and Microsoft
 Entra directory you belong to**. Sign in once; the rest is discovered for you.
 
+> **Meant for localhost only.** This is a personal helper for your daily tasks, not a shared service. It has no login of
+> its own and holds your Microsoft sign-in tokens, so run it on your own machine and never expose it to a network.
+>
+> **Preferred: run it as a Docker container** (`docker compose up -d --build`). It restarts automatically, so the
+> dashboard and the MCP server at `localhost:3000` are always there when you or your agent need them. `npm run dev` is
+> for working on the code.
+
+## Screenshots
+
+All screenshots use made-up organisations and people.
+
+| Light | Dark |
+|---|---|
+| ![Dashboard, light theme](docs/screenshots/dashboard-light.png) | ![Dashboard, dark theme](docs/screenshots/dashboard-dark.png) |
+| ![Directories page, light theme](docs/screenshots/directories-light.png) | ![Directories page, dark theme](docs/screenshots/directories-dark.png) |
+
 ## What you get
 
 **Dashboard** (`http://localhost:3000`)
@@ -51,7 +67,8 @@ npm run build
 npm start
 ```
 
-Docker: `docker compose up --build` (the port is published on `127.0.0.1` only).
+Docker (recommended for daily use): `docker compose up -d --build`. The port is published on `127.0.0.1` only, the
+container restarts unless you stop it, and your sign-in is kept in a Docker volume across restarts.
 
 ## Connect an agent
 

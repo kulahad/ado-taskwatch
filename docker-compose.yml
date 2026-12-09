@@ -1,6 +1,7 @@
 services:
   ado:
     build: .
+    restart: unless-stopped
     ports: ["127.0.0.1:3000:3000"]
     volumes: ["ado-data:/data"]
 volumes:
