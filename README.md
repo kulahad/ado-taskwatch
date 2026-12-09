@@ -72,13 +72,75 @@ container restarts unless you stop it, and your sign-in is kept in a Docker volu
 
 ## Connect an agent
 
-Point any MCP client at the Streamable HTTP endpoint. For OpenCode, add this to your config:
+Point any MCP client at the Streamable HTTP endpoint `http://localhost:3000/mcp`. The app has to be running for the
+tools to work. For OpenCode, add it under `mcp.servers` in `opencode.json`:
 
 ```json
-{ "mcp": { "ado": { "type": "remote", "url": "http://localhost:3000/mcp" } } }
+{
+  "mcp": {
+    "servers": {
+      "ado": { "type": "remote", "url": "http://localhost:3000/mcp" }
+    }
+  }
+}
 ```
 
-The app has to be running for the tools to work.
+## Example: what an agent can do
+
+With the server connected, you can ask things like:
+
+| Ask | Tools the agent uses |
+|---|---|
+| "What should I deal with first today?" | `get_attention_items`, `get_inbox` |
+| "Do I have mentions to answer or PRs to review?" | `get_inbox` |
+| "Which of my tasks are overdue?" | `get_attention_items` |
+| "Summarise my workload by org and sprint" | `list_my_tasks` |
+| "Show my active bugs in the Fabrikam org" | `list_my_tasks` (`org`, `state`, `type`) |
+| "Give me the details of Contoso #1042" | `get_task` |
+| "Draft my stand-up update" | all of the above |
+
+A walkthrough, with made-up data (long fields trimmed):
+
+> **You:** What should I deal with first today?
+
+The agent calls `get_attention_items` and `get_inbox`, with no arguments:
+
+```jsonc
+// get_attention_items -> tasks that are overdue or idle for 14+ days
+{
+  "tasks": [
+    { "org": "contoso", "project": "Payments", "id": 1042, "title": "Fix duplicate invoice posting on retry",
+      "type": "Bug", "state": "Active", "priority": 1, "due": "2026-12-06T00:00:00Z",
+      "changed": "2026-12-08T09:12:00Z", "changedBy": "Jordan Lee", "overdue": true, "stale": false,
+      "url": "https://dev.azure.com/contoso/Payments/_workitems/edit/1042" }
+  ],
+  "errors": [], "unsigned": []
+}
+
+// get_inbox -> things waiting on you
+{
+  "activity": [ { "org": "contoso", "id": 1042, "title": "Fix duplicate invoice posting on retry", "by": "Jordan Lee",
+                  "snippet": "@Alex Morgan can you confirm the fix also covers the retry path?" } ],
+  "prs":      [ { "org": "contoso", "repo": "payments-api", "title": "Add caching layer for exchange rates",
+                  "author": "Priya Shah", "required": true } ],
+  "builds":   [ { "org": "contoso", "pipeline": "payments-api CI", "branch": "main", "result": "failed" } ],
+  "chasing":  [ { "org": "northwind", "id": 61, "title": "Confirm supplier file format", "assignee": "Sam Rivera" } ],
+  "errors": [], "unsigned": []
+}
+```
+
+> **Agent:** Three things need you, most urgent first:
+> 1. **Contoso #1042** (P1 bug) is 3 days overdue, and Jordan is waiting for you to confirm the retry-path fix.
+> 2. **PR "Add caching layer for exchange rates"** is waiting for your required review.
+> 3. **`payments-api CI` is failing on `main`.** It may be related to #1042.
+>
+> Also worth a nudge: Sam hasn't updated Northwind #61 in over a month.
+
+Every response includes `errors` (an organisation that failed to load) and `unsigned` (directories you haven't signed in
+to), plus a `note` when either is set. An agent can tell you that something is missing instead of guessing.
+
+**What it can't do:** the server is read-only, so an agent cannot update, comment on or close anything. It sees only the
+latest mention of you in a thread, not the full discussion, and it does not read pull request diffs.
 
 ## Layout
 
